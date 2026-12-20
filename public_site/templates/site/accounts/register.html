@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Create Account – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell" style="max-width:600px">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h3 mb-4">Create your account</h1>
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark w-100">Create account</button></form>
+        <p class="small mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Property Search – Estate Nepal{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Find a property</h1>
+    <form class="card card-body dashboard-card mb-4" method="get">
+        <div class="row g-2">
+            <div class="col-md-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Search"></div>
+            <div class="col-md-2"><select class="form-select" name="listing_type"><option value="">Listing</option><option value="sale" {% if request.GET.listing_type == 'sale' %}selected{% endif %}>Sale</option><option value="rent" {% if request.GET.listing_type == 'rent' %}selected{% endif %}>Rent</option></select></div>
+            <div class="col-md-2"><select class="form-select" name="property_type"><option value="">Type</option><option value="house" {% if request.GET.property_type == 'house' %}selected{% endif %}>House</option><option value="land" {% if request.GET.property_type == 'land' %}selected{% endif %}>Land</option><option value="apartment" {% if request.GET.property_type == 'apartment' %}selected{% endif %}>Apartment</option></select></div>
+            <div class="col-md-2"><input class="form-control" name="district" value="{{ request.GET.district }}" placeholder="District"></div>
+            <div class="col-md-2"><select class="form-select" name="sort"><option value="newest">Newest</option><option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Lowest price</option><option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Highest price</option></select></div>
+            <div class="col-md-1"><button class="btn btn-dark w-100">Go</button></div>
+            <div class="col-12"><hr><h2 class="h6">Search by map coordinates</h2>
+                <p class="small text-secondary">Click the map to set a search point. Results are ordered by distance and limited to the selected radius.</p>
+            </div>
+            <div class="col-sm-4 col-md-3"><label class="form-label" for="search-latitude">Latitude</label><input id="search-latitude" class="form-control" type="number" step="any" name="latitude" value="{{ request.GET.latitude }}" placeholder="27.7172"></div>
+            <div class="col-sm-4 col-md-3"><label class="form-label" for="search-longitude">Longitude</label><input id="search-longitude" class="form-control" type="number" step="any" name="longitude" value="{{ request.GET.longitude }}" placeholder="85.3240"></div>
+            <div class="col-sm-4 col-md-2"><label class="form-label" for="search-radius">Radius (km)</label><input id="search-radius" class="form-control" type="number" step="0.1" min="0.1" max="100" name="radius_km" value="{{ request.GET.radius_km|default:'10' }}"></div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button class="btn btn-outline-secondary" type="button" id="search-use-location">Use my location</button>
+                <a class="btn btn-outline-secondary" href="{% url 'properties:list' %}">Clear</a>
+            </div>
+            <div class="col-12"><div id="search-coordinate-map" class="coordinate-map" aria-label="Choose a search location on the map"></div></div>
+        </div>
+    </form>
+    {% if coordinates_active %}<p class="text-secondary">Showing properties within {{ request.GET.radius_km|default:'10' }} km, nearest first.</p>{% endif %}
+    <div class="row g-4">
+        {% for property in properties %}
+            <div class="col-md-6 col-lg-4">{% include "properties/_card.html" with property=property %}</div>
+        {% empty %}
+            <div class="col-12"><div class="alert alert-light border">No matching properties were found. Try changing your filters.</div></div>
+        {% endfor %}
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+        <nav class="mt-4"><ul class="pagination">
+            {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ pagination_query }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+            <li class="page-item active"><span class="page-link">{{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+            {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ pagination_query }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
+        </ul></nav>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/coordinate-map.js' %}"></script>
+{% endblock %}

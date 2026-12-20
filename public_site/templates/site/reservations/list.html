@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My Reservations – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">My reservations</h1>
+    {% for reservation in reservations %}
+    <div class="card dashboard-card mb-3"><div class="card-body d-flex justify-content-between align-items-center">
+        <div><h2 class="h6 mb-1">{{ reservation.property.title }}</h2><div class="text-secondary small">{{ reservation.property.location }}</div></div>
+        <div><span class="badge text-bg-light border me-2">{{ reservation.get_status_display }}</span><a class="btn btn-outline-dark btn-sm" href="{% url 'reservations:detail' reservation.pk %}">Details</a></div>
+    </div></div>
+    {% empty %}<div class="alert alert-light border">You have no property reservations.</div>{% endfor %}
+</div>
+{% endblock %}

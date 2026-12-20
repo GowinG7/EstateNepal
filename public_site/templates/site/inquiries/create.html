@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Send Inquiry – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h4">Inquiry about {{ property.title }}</h1>
+        <form method="post">{% csrf_token %}<textarea class="form-control mb-3" name="message" rows="5" required placeholder="Write your question"></textarea><button class="btn btn-dark">Send inquiry</button></form>
+    </div></div>
+</div>
+{% endblock %}

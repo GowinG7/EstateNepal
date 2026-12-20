@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Customer dashboard</h1>
+    <div class="row g-4">
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'properties:list' %}"><div class="card dashboard-card h-100"><div class="card-body"><h2 class="h5">Browse properties</h2><p class="text-secondary mb-0">Search approved and available listings.</p></div></div></a></div>
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'reservations:list' %}"><div class="card dashboard-card h-100"><div class="card-body"><h2 class="h5">Reservations</h2><p class="text-secondary mb-0">View status and payment history.</p></div></div></a></div>
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'inquiries:list' %}"><div class="card dashboard-card h-100"><div class="card-body"><h2 class="h5">Inquiries & viewings</h2><p class="text-secondary mb-0">Manage communication and visit requests.</p></div></div></a></div>
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'recommendations:list' %}"><div class="card dashboard-card h-100"><div class="card-body"><h2 class="h5">Recommendations</h2><p class="text-secondary mb-0">Set preferences and view ranked matches.</p></div></div></a></div>
+    </div>
+</div>
+{% endblock %}

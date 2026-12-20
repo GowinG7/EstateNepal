@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Estate Nepal – Find Your Property{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="col-lg-8">
+            <h1>Discover a place to call home.</h1>
+            <p class="lead mt-3">Search verified properties across Nepal with confidence.</p>
+        </div>
+        <form class="search-panel mt-4" method="get" action="{% url 'properties:list' %}">
+            <div class="row g-2">
+                <div class="col-md-5"><input class="form-control form-control-lg" name="q" placeholder="Location or keyword"></div>
+                <div class="col-md-3"><select class="form-select form-select-lg" name="listing_type"><option value="">Buy or rent</option><option value="sale">For sale</option><option value="rent">For rent</option></select></div>
+                <div class="col-md-2"><select class="form-select form-select-lg" name="property_type"><option value="">Type</option><option value="house">House</option><option value="apartment">Apartment</option><option value="land">Land</option><option value="commercial">Commercial</option></select></div>
+                <div class="col-md-2"><button class="btn btn-accent btn-lg w-100">Search</button></div>
+            </div>
+        </form>
+    </div>
+</section>
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Featured properties</h2>
+        <a href="{% url 'properties:list' %}" class="text-decoration-none">View all</a>
+    </div>
+    <div class="row g-4">
+        {% for property in featured %}
+        <div class="col-md-6 col-lg-4">
+            {% include "properties/_card.html" with property=property %}
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="alert alert-light">Featured properties will appear here after an administrator verifies and activates a promotion.</div></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

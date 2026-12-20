@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Owner Dashboard – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Owner / Agent dashboard</h1>
+        <a class="btn btn-dark" href="{% url 'properties:create' %}">Add property</a>
+    </div>
+    <div class="row g-4">
+        {% for property in properties %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between"><h2 class="h6">{{ property.title }}</h2><span class="badge status-badge {% if property.approval_status == 'approved' %}text-bg-success{% elif property.approval_status == 'rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ property.get_approval_status_display }}</span></div>
+                    <div class="text-secondary small">{{ property.location }}</div>
+                    <div class="price mt-2">NPR {{ property.price|floatformat:0 }}</div>
+                    {% if property.rejection_reason %}<p class="small text-danger mt-2">{{ property.rejection_reason }}</p>{% endif %}
+                    <a class="btn btn-outline-dark btn-sm mt-3" href="{% url 'properties:edit' property.public_id %}">Edit</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="alert alert-light border">No properties added yet.</div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Property Recommendations – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Personalized recommendations</h1>
+    <div class="card dashboard-card mb-4"><div class="card-body">
+        <form method="post" class="row g-2">{% csrf_token %}
+            <div class="col-md-3"><input class="form-control" name="preferred_district" value="{{ preference.preferred_district }}" placeholder="Preferred district"></div>
+            <div class="col-md-2"><select class="form-select" name="preferred_property_type"><option value="">Property type</option><option value="house" {% if preference.preferred_property_type == 'house' %}selected{% endif %}>House</option><option value="apartment" {% if preference.preferred_property_type == 'apartment' %}selected{% endif %}>Apartment</option><option value="land" {% if preference.preferred_property_type == 'land' %}selected{% endif %}>Land</option></select></div>
+            <div class="col-md-2"><select class="form-select" name="preferred_listing_type"><option value="">Listing type</option><option value="sale" {% if preference.preferred_listing_type == 'sale' %}selected{% endif %}>Sale</option><option value="rent" {% if preference.preferred_listing_type == 'rent' %}selected{% endif %}>Rent</option></select></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="max_price" value="{{ preference.max_price|default:'' }}" placeholder="Maximum NPR"></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="bedrooms" value="{{ preference.bedrooms|default:'' }}" placeholder="Bedrooms"></div>
+            <div class="col-md-1"><button class="btn btn-dark w-100">Save</button></div>
+        </form>
+    </div></div>
+    <div class="row g-4">
+        {% for score,reasons,property in ranked %}
+        <div class="col-md-6 col-lg-4"><div class="card property-card"><div class="card-body"><div class="d-flex justify-content-between"><h2 class="h6">{{ property.title }}</h2><span class="badge text-bg-warning">{{ score|floatformat:0 }} match</span></div><div class="price">NPR {{ property.price|floatformat:0 }}</div><p class="small text-secondary mt-2">{{ reasons|join:", " }}</p><a class="btn btn-outline-dark btn-sm" href="{% url 'properties:detail' property.public_id %}">View details</a></div></div></div>
+        {% empty %}<div class="col-12"><div class="alert alert-light border">No eligible matches found. Adjust your preferences or browse all approved properties.</div></div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

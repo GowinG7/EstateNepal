@@ -1,0 +1,1 @@
+"""Estate Nepal Django applications."""

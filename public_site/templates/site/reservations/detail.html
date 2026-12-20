@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Reservation Details – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h4">{{ reservation.property.title }}</h1>
+        <div class="badge text-bg-light border mb-3">{{ reservation.get_status_display }}</div>
+        {% if reservation.notes %}<p>{{ reservation.notes }}</p>{% endif %}
+        {% if reservation.status == 'awaiting_payment' or reservation.status == 'pending' %}
+            <hr>
+            <h2 class="h5">Select payment method</h2>
+            <form method="post" action="{% url 'payments:initiate_reservation' reservation.pk %}">{% csrf_token %}
+                <input type="hidden" name="method" value="esewa">
+                <button class="btn btn-success">Pay with eSewa sandbox</button>
+            </form>
+            <form class="mt-3" method="post" enctype="multipart/form-data" action="{% url 'payments:initiate_reservation' reservation.pk %}">{% csrf_token %}
+                <input type="hidden" name="method" value="offline">
+                <input class="form-control mb-2" name="offline_reference" placeholder="Bank/cash payment reference">
+                <input class="form-control mb-2" type="file" name="receipt" accept=".pdf,.jpg,.jpeg,.png">
+                <button class="btn btn-outline-dark">Submit offline payment</button>
+            </form>
+        {% else %}
+            <div class="alert alert-light border">
+                {% if payment %}Payment status: {{ payment.get_status_display }}{% else %}No completed payment record found.{% endif %}
+            </div>
+        {% endif %}
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "admin/base.html" %}
+{% block title %}Overview | Estate Nepal Admin{% endblock %}
+{% block content %}
+<section class="admin-welcome" id="overview" aria-labelledby="admin-title">
+    <div>
+        <span class="admin-eyebrow">Control center</span>
+        <h1 id="admin-title">Dashboard overview</h1>
+        <p>Monitor marketplace activity and review the items that need administrator attention.</p>
+    </div>
+    <a class="btn admin-primary-button" href="{{ PUBLIC_SITE_URL }}">View public site</a>
+</section>
+
+<section class="admin-stats-grid" aria-label="Marketplace overview">
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Customers</span>
+        <strong class="admin-stat-value">{{ stats.customers }}</strong>
+        <span class="admin-stat-note">Registered customer accounts</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Owners &amp; agents</span>
+        <strong class="admin-stat-value">{{ stats.partners }}</strong>
+        <span class="admin-stat-note">Property listing partners</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Total properties</span>
+        <strong class="admin-stat-value">{{ stats.properties }}</strong>
+        <span class="admin-stat-note">All listing statuses</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Awaiting review</span>
+        <strong class="admin-stat-value">{{ stats.pending }}</strong>
+        <span class="admin-stat-note">Listings needing a decision</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Approved listings</span>
+        <strong class="admin-stat-value">{{ stats.approved }}</strong>
+        <span class="admin-stat-note">Approved for publication</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Rejected listings</span>
+        <strong class="admin-stat-value">{{ stats.rejected }}</strong>
+        <span class="admin-stat-note">Listings declined in review</span>
+    </article>
+    <article class="admin-stat-card">
+        <span class="admin-stat-label">Payment checks</span>
+        <strong class="admin-stat-value">{{ stats.payments_pending }}</strong>
+        <span class="admin-stat-note">Offline payments to verify</span>
+    </article>
+</section>
+
+<section class="admin-panel" id="listing-review" aria-labelledby="listing-review-title">
+    <div class="admin-panel-header">
+        <div>
+            <span class="admin-eyebrow">Content moderation</span>
+            <h2 id="listing-review-title">Listing review</h2>
+            <p>Review submitted properties before they appear on the public site.</p>
+        </div>
+        <span class="admin-count-pill">{{ stats.pending }} pending</span>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr><th scope="col">Property</th><th scope="col">Submitted by</th><th scope="col">District</th><th scope="col">Submitted</th><th scope="col">Documents</th><th scope="col">Decision</th></tr>
+            </thead>
+            <tbody>
+                {% for property in pending_properties %}
+                    <tr>
+                        <td><span class="admin-property-name">{{ property.title }}</span><span class="admin-subtext">{{ property.get_property_type_display }}</span></td>
+                        <td>{{ property.owner.get_full_name|default:property.owner.username }}</td>
+                        <td>{{ property.district|default:"—" }}</td>
+                        <td>{{ property.created_at|date:"M j, Y" }}</td>
+                        <td>{{ property.documents.count }}</td>
+                        <td>
+                            <div class="admin-actions">
+                                <form method="post" action="{% url 'dashboards:review_property' property.public_id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="approve">
+                                    <button class="btn btn-success btn-sm w-100" type="submit">Approve listing</button>
+                                </form>
+                                <form method="post" action="{% url 'dashboards:review_property' property.public_id %}" class="admin-reject-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="reject">
+                                    <label class="visually-hidden" for="reject-reason-{{ property.pk }}">Rejection reason for {{ property.title }}</label>
+                                    <input class="form-control form-control-sm" id="reject-reason-{{ property.pk }}" name="reason" placeholder="Reason required" required>
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td class="admin-empty" colspan="6"><strong>All caught up</strong>No property listings are awaiting review.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-panel" id="payment-verification" aria-labelledby="payment-verification-title">
+    <div class="admin-panel-header">
+        <div>
+            <span class="admin-eyebrow">Finance operations</span>
+            <h2 id="payment-verification-title">Payment verification</h2>
+            <p>Check offline payment references and submitted receipts.</p>
+        </div>
+        <span class="admin-count-pill">{{ stats.payments_pending }} to verify</span>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr><th scope="col">Payer</th><th scope="col">Payment purpose</th><th scope="col">Amount</th><th scope="col">Reference</th><th scope="col">Receipt</th><th scope="col">Decision</th></tr>
+            </thead>
+            <tbody>
+                {% for payment in pending_payments %}
+                    <tr>
+                        <td>{{ payment.payer.get_full_name|default:payment.payer.username }}</td>
+                        <td>{{ payment.get_purpose_display }}</td>
+                        <td class="text-nowrap">NPR {{ payment.amount|floatformat:0 }}</td>
+                        <td>{{ payment.offline_reference|default:"—" }}</td>
+                        <td>
+                            {% if payment.receipt %}
+                                <a href="{{ payment.receipt.url }}" target="_blank" rel="noopener noreferrer">View receipt</a>
+                            {% else %}
+                                <span class="text-secondary">Not provided</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                <form method="post" action="{% url 'dashboards:verify_payment' payment.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="approve">
+                                    <button class="btn btn-success btn-sm w-100" type="submit">Verify payment</button>
+                                </form>
+                                <form method="post" action="{% url 'dashboards:verify_payment' payment.pk %}" class="admin-reject-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="reject">
+                                    <label class="visually-hidden" for="payment-remarks-{{ payment.pk }}">Reason for rejecting payment {{ payment.pk }}</label>
+                                    <input class="form-control form-control-sm" id="payment-remarks-{{ payment.pk }}" name="remarks" placeholder="Reason required" required>
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td class="admin-empty" colspan="6"><strong>No payment checks pending</strong>Offline payments awaiting verification will appear here.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

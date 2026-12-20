@@ -1,0 +1,18 @@
+<div class="card property-card">
+    {% if property.images.first %}
+        <img src="{{ property.images.first.image.url }}" alt="{{ property.images.first.alt_text }}">
+    {% else %}
+        <div class="bg-secondary-subtle d-flex align-items-center justify-content-center" style="height:220px">No image</div>
+    {% endif %}
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <h3 class="h6 card-title mb-2">{{ property.title }}</h3>
+            {% if property.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}
+        </div>
+        <div class="text-secondary small mb-2">{{ property.location }}, {{ property.district }}</div>
+        {% if coordinates_active %}<div class="small text-success mb-2">{{ property.distance_km|floatformat:1 }} km away</div>{% endif %}
+        <div class="price">NPR {{ property.price|floatformat:0 }}</div>
+        <div class="small mt-2">{{ property.bedrooms }} bed · {{ property.bathrooms }} bath · {{ property.land_area }} sq ft</div>
+        <a class="btn btn-outline-dark btn-sm mt-3" href="{% url 'properties:detail' property.public_id %}">View details</a>
+    </div>
+</div>

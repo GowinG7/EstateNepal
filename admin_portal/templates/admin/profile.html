@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}My profile | Estate Nepal Admin{% endblock %}
+{% block content %}
+<section class="admin-welcome" aria-labelledby="profile-title">
+    <div>
+        <span class="admin-eyebrow">Account settings</span>
+        <h1 id="profile-title">My profile</h1>
+        <p>Update your administrator contact and profile information.</p>
+    </div>
+</section>
+<section class="admin-panel admin-profile-panel">
+    <form method="post" enctype="multipart/form-data" class="admin-profile-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="btn admin-primary-button" type="submit">Save changes</button>
+    </form>
+</section>
+{% endblock %}

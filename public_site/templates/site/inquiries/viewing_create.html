@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Request Property Viewing – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h4">Request viewing – {{ property.title }}</h1>
+        <form method="post">{% csrf_token %}
+            <label class="form-label">Requested date</label><input class="form-control mb-3" type="date" name="requested_date" required>
+            <label class="form-label">Requested time</label><input class="form-control mb-3" type="time" name="requested_time" required>
+            <label class="form-label">Notes</label><textarea class="form-control mb-3" name="notes" rows="3"></textarea>
+            <button class="btn btn-dark">Submit request</button>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

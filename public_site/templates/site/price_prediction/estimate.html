@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Property Price Estimate – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h3">Property price estimate</h1>
+        <div class="alert alert-warning"><strong>Demonstration only:</strong> this estimate uses a Multiple Linear Regression model trained on synthetic, clearly identified demonstration data. It does not represent an actual Nepalese market valuation.</div>
+        <form method="post" class="row g-3">{% csrf_token %}
+            <div class="col-md-6"><label class="form-label">District</label><select class="form-select" name="district" required><option value="">Select</option><option value="Kathmandu" {% if attributes.district == 'Kathmandu' %}selected{% endif %}>Kathmandu</option><option value="Lalitpur" {% if attributes.district == 'Lalitpur' %}selected{% endif %}>Lalitpur</option><option value="Bhaktapur" {% if attributes.district == 'Bhaktapur' %}selected{% endif %}>Bhaktapur</option><option value="Pokhara" {% if attributes.district == 'Pokhara' %}selected{% endif %}>Pokhara</option><option value="Chitwan" {% if attributes.district == 'Chitwan' %}selected{% endif %}>Chitwan</option></select></div>
+            <div class="col-md-6"><label class="form-label">Property type</label><select class="form-select" name="property_type" required><option value="">Select</option><option value="house" {% if attributes.property_type == 'house' %}selected{% endif %}>House</option><option value="land" {% if attributes.property_type == 'land' %}selected{% endif %}>Land</option><option value="apartment" {% if attributes.property_type == 'apartment' %}selected{% endif %}>Apartment</option><option value="commercial" {% if attributes.property_type == 'commercial' %}selected{% endif %}>Commercial</option></select></div>
+            <div class="col-md-4"><label class="form-label">Land area (sq ft)</label><input class="form-control" type="number" name="land_area" value="{{ attributes.land_area }}" min="1" required></div>
+            <div class="col-md-4"><label class="form-label">Building area (sq ft)</label><input class="form-control" type="number" name="building_area" value="{{ attributes.building_area }}" min="0" required></div>
+            <div class="col-md-4"><label class="form-label">Bedrooms</label><input class="form-control" type="number" name="bedrooms" value="{{ attributes.bedrooms }}" min="0" required></div>
+            <div class="col-12"><label class="form-label">Condition</label><select class="form-select" name="condition" required><option value="">Select</option><option value="excellent" {% if attributes.condition == 'excellent' %}selected{% endif %}>Excellent</option><option value="good" {% if attributes.condition == 'good' %}selected{% endif %}>Good</option><option value="fair" {% if attributes.condition == 'fair' %}selected{% endif %}>Fair</option><option value="needs renovation" {% if attributes.condition == 'needs renovation' %}selected{% endif %}>Needs renovation</option></select></div>
+            <div class="col-12"><button class="btn btn-dark">Estimate price</button></div>
+        </form>
+        {% if estimate %}<div class="alert alert-success mt-4"><strong>Estimated price:</strong> NPR {{ estimate|floatformat:0 }}</div>{% endif %}
+        {% if error %}<div class="alert alert-danger mt-4">{{ error }}</div>{% endif %}
+        {% if metrics %}<hr><h2 class="h6">Model evaluation metrics</h2><div class="small">MAE: NPR {{ metrics.MAE|floatformat:2 }} · MSE: {{ metrics.MSE|floatformat:2 }} · RMSE: NPR {{ metrics.RMSE|floatformat:2 }} · R²: {{ metrics.R2|floatformat:4 }}</div>{% endif %}
+    </div></div>
+</div>
+{% endblock %}

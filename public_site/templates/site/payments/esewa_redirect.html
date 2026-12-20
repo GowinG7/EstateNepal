@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Redirecting to eSewa – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4 text-center">
+        <h1 class="h4">Continue to eSewa Sandbox</h1>
+        <p class="text-secondary">The signed payment request is being submitted. Complete payment only in the official eSewa sandbox environment.</p>
+        <form id="esewa-form" method="post" action="{{ form_url }}">
+            {% for key,value in payload.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+            <button class="btn btn-success" type="submit">Continue securely</button>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

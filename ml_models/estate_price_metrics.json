@@ -1,0 +1,9 @@
+{
+  "dataset": "synthetic_demonstration_data",
+  "dataset_disclaimer": "Not actual Nepalese market prices",
+  "rows": 600,
+  "MAE": 2148201.59,
+  "MSE": 8303426700550.42,
+  "RMSE": 2881566.71,
+  "R2": 0.8966
+}

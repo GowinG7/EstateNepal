@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ property.title }} – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if property.images.first %}
+                <img class="detail-image" src="{{ property.images.first.image.url }}" alt="{{ property.images.first.alt_text }}">
+            {% else %}
+                <div class="detail-image bg-secondary-subtle d-flex align-items-center justify-content-center">No image available</div>
+            {% endif %}
+            <h1 class="h2 mt-4">{{ property.title }}</h1>
+            <div class="text-secondary">{{ property.location }}, {{ property.municipality }}, {{ property.district }}</div>
+            <div class="price h4 mt-3">NPR {{ property.price|floatformat:0 }}</div>
+            <hr>
+            <h2 class="h5">Description</h2>
+            <p>{{ property.description|linebreaks }}</p>
+        </div>
+        <div class="col-lg-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h2 class="h5">Property details</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-6">Listing</dt><dd class="col-6">{{ property.get_listing_type_display }}</dd>
+                        <dt class="col-6">Type</dt><dd class="col-6">{{ property.get_property_type_display }}</dd>
+                        <dt class="col-6">Bedrooms</dt><dd class="col-6">{{ property.bedrooms }}</dd>
+                        <dt class="col-6">Bathrooms</dt><dd class="col-6">{{ property.bathrooms }}</dd>
+                        <dt class="col-6">Land area</dt><dd class="col-6">{{ property.land_area }} sq ft</dd>
+                        <dt class="col-6">Parking</dt><dd class="col-6">{% if property.parking %}Yes{% else %}No{% endif %}</dd>
+                    </dl>
+                    {% if property.amenities.all %}
+                        <hr><h3 class="h6">Amenities</h3>
+                        {% for amenity in property.amenities.all %}<span class="badge text-bg-light border me-1 mb-1">{{ amenity.name }}</span>{% endfor %}
+                    {% endif %}
+                    <hr>
+                    <div class="small text-secondary">Listed by {{ property.owner.get_full_name|default:property.owner.username }}</div>
+                    {% if user.is_authenticated and user.role == 'customer' %}
+                        <a class="btn btn-dark w-100 mt-3" href="{% url 'reservations:create' property.public_id %}">Reserve property</a>
+                        <a class="btn btn-outline-dark w-100 mt-2" href="{% url 'inquiries:create' property.public_id %}">Send inquiry</a>
+                        <a class="btn btn-outline-secondary w-100 mt-2" href="{% url 'inquiries:viewing_create' property.public_id %}">Request viewing</a>
+                    {% elif not user.is_authenticated %}
+                        <a class="btn btn-dark w-100 mt-3" href="{% url 'accounts:login' %}?next={{ request.path }}">Login to reserve or inquire</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

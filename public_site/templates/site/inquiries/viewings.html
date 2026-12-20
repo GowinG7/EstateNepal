@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Viewing Requests – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Viewing requests</h1>
+    {% for viewing in viewings %}
+    <div class="card dashboard-card mb-3"><div class="card-body d-flex justify-content-between"><div><h2 class="h6">{{ viewing.property.title }}</h2><div class="text-secondary small">{{ viewing.requested_date }} at {{ viewing.requested_time }}</div></div><span class="badge text-bg-light border">{{ viewing.get_status_display }}</span></div></div>
+    {% empty %}<div class="alert alert-light border">No viewing requests found.</div>{% endfor %}
+</div>
+{% endblock %}

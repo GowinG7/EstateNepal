@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reserve Property – Estate Nepal{% endblock %}
+{% block content %}
+<div class="container form-shell">
+    <div class="card dashboard-card"><div class="card-body p-4">
+        <h1 class="h3">Reserve {{ property.title }}</h1>
+        <p class="text-secondary">Submitting a reservation does not confirm the property until payment verification succeeds.</p>
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark">Create reservation</button></form>
+    </div></div>
+</div>
+{% endblock %}
